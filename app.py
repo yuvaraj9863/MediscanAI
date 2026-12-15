@@ -1,78 +1,4 @@
 """MediScan AI — Aurora Glass Edition, Pro 17.
-
-NEW in Pro 17 (2026-12-13):
-- Previous UI restored: Yuvaraj tried the Pro 15 professional glass
-  redesign and preferred the earlier Aurora Glass look, so the
-  Pro 14 visual system is back exactly (aurora gradients, Space
-  Grotesk/DM Sans, hero shimmer/orb, emoji brand, full-width login
-  gate, original theme). All Pro 16 MediX knowledge + Google fetch
-  behaviour is unchanged.
-
-NEW in Pro 16 (2026-12-13):
-- MediX is given ALL the information: a built-in knowledge base
-  (modules/medix_knowledge.py) covering every page/feature and all
-  63 parameters with normal ranges, injected into the LLM system
-  prompt together with the user's latest results.
-- MediX fetches details for EVERY user demand: Gemini answers use
-  Google Search grounding (fetched from Google, sources cited);
-  optional Google Custom Search fetch (GOOGLE_SEARCH_API_KEY +
-  GOOGLE_SEARCH_CX in Secrets); keyless fallback fetches
-  DuckDuckGo/Wikipedia and reads the top web page. Emergency and
-  prescribing demands are never fetched.
-
-NEW in Pro 15 (2026-12-13):
-- Professional glass UI: calm product-grade glassmorphism — muted
-  ambient glows, translucent frosted surfaces with hairline borders,
-  Inter typography, menu-style sidebar navigation with an active
-  pill, glass inputs with accent focus rings, primary/secondary
-  button split, centred glass auth card. Neon glows, shimmer sweep
-  and the floating orb are gone. No behaviour change.
-
-NEW in Pro 14 (2026-12-13):
-- PM voice reminders fixed: dotted meridiem ("5:00 p.m.", "9.00
-  p.m.") is recognised, and the multilingual time reader no longer
-  claims a bare English "5:00" before the AM/PM parser sees it —
-  "5:00 pm" used to become tomorrow 05:00.
-
-NEW in Pro 13 (2026-12-13):
-- Login gate: every action (pages, uploads, analysis, MediX chat and
-  voice, reminders, exports) happens only after registration and
-  login. A logged-out visitor sees only the language picker, the
-  hero and the register/login tabs; the script stops before any data
-  loads. Demo mode is gone (old Demo-mode rows belong to no account
-  and no longer appear).
-- Settings page removed: no in-app field for the MediX API key. The
-  key is owner-set only — MEDIX_API_KEY in Streamlit Secrets on
-  Cloud, .medix_key file locally (modules/agent.py load_medix_key).
-
-NEW in Pro 7 (2026-12-06):
-- MediX is now a small agentic AI (modules/agent.py): it routes intents
-  and acts — set-reminder (voice or typed, parsed the same way, created
-  with the existing reminders functions), explain-my-report (plain-
-  language walkthrough, flagged first), parameter/report questions
-  (existing rules, kept), general health questions (free keyless web
-  lookup: DuckDuckGo Instant Answer, Wikipedia fallback, 8s timeouts,
-  source name + link shown, plain "can't reach the internet" fallback),
-  open-ended questions (optional user key: Gemini or OpenAI sk-...,
-  stored locally in .medix_key, never exported; no key = web + rules
-  exactly as before), app help. A missing time gets ONE clarifying
-  question, never a guessed reminder; a past time today moves to
-  tomorrow and says so.
-- Dr. MediX (assets/doctor.html + modules/doctor.py): a friendly
-  cartoon doctor built from SVG only (white coat, stethoscope,
-  glasses, smiling face) at a desk with a laptop, in the MediX sidebar
-  and small on the homepage hero. Hands type (fast when working), he
-  blinks and nods; speaking state shows the latest MediX reply in his
-  speech bubble (truncated to ~200 chars). Three states: idle /
-  working / speaking. The "working" state is the Streamlit spinner
-  while a reply is produced — the component cannot receive live state
-  mid-run.
-- Settings page: an optional "MediX AI key" field (Gemini free key or
-  OpenAI sk-...), saved locally in .medix_key, never printed, never in
-  any export; a wrong / out-of-quota key falls back gracefully.
-
-NEW in Pro 6 (2026-12-06):
-- Bug 1 fixed — raw cell counts: "Platelet Count 2,45,000 /µL" now
   reads as 245 (10^3/uL, Normal) instead of 245000 flagged High. A
   bare/raw unit ("/uL", "/µL", "cells/uL", "cells/cumm", "/cumm",
   "mm3", "ul", or no unit) divides by 1000 (1,000,000 for RBC) only
@@ -1241,50 +1167,8 @@ elif page == "history":
 else:
     st.subheader(t("about", LANG))
     st.markdown("""
-    **MediScan AI — Aurora Pro 17** is a Python-based educational prototype for document extraction, selected laboratory parameter parsing, visualization and report organization.
-
-    **New in Pro 17**
-    - **Previous UI restored.** The Aurora Glass look from before the Pro 15 redesign is back exactly as it was — aurora hero, glowing cards and buttons, original navigation. Everything else (login-first, PM reminders, MediX knowledge and Google fetch) is unchanged.
-
-    **New in Pro 16**
-    - **MediX knows everything and fetches from Google.** MediX now carries a built-in knowledge base of the whole app (every page and feature) and all 63 laboratory parameters with their normal ranges, so it answers app questions and "normal range of…?" instantly, including your own value. For every other demand it fetches details: with the owner's Gemini key, answers are fetched from **Google Search** (grounding) with source links; a Google Custom Search key can be configured for direct Google results; with no key it fetches from DuckDuckGo/Wikipedia and reads the top web page. Sources are always shown.
-
-    **New in Pro 15**
-    - **Professional glass UI.** The whole interface was redesigned as calm, product-grade glassmorphism: muted ambient glows over a deep slate base, translucent frosted panels with hairline borders and soft shadows, Inter typography, a clean menu-style sidebar with a highlighted active page, glass inputs with accent focus rings, and a centred glass sign-in card. The neon glows, shimmer sweep and floating orb from earlier versions are gone. No features changed.
-
-    **New in Pro 14**
-    - **PM voice reminders fixed.** "Set reminder for medicine at 5:00 p.m." used to create tomorrow 5:00 AM. Two stacked causes: voice transcription writes the meridiem dotted ("p.m.") and the parser only recognised bare "pm"; and the multilingual time reader claimed any bare "5:00" first, so even "5:00 pm" became 05:00. Now pm / p.m / p.m. / "9.00 p.m." / "5 o'clock pm" all land in the evening, the meridiem is stripped from the reminder title, and Tamil/Hindi/Telugu period times (மாலை 7:30 மணி = 19:30) still work.
-
-    **New in Pro 13**
-    - **Login first, then everything.** Every action — pages, uploads, analysis, MediX chat and voice, reminders, exports — now opens only after registration and login. A logged-out visitor sees only the language picker and the register/login tabs; no data is loaded and Demo mode is gone. Each account still sees only its own reports, reminders and profile.
-    - **Settings page removed.** There is no longer a place in the app to type a MediX API key. The key is set by the app owner only: `MEDIX_API_KEY` in Streamlit Secrets on Cloud (survives restarts), or the `.medix_key` file in the app folder locally. Without a key MediX works exactly as before (built-in rules + web lookup).
-
-    **New in Pro 12**
-    - **Health Summary page no longer crashes when a urine finding is saved.** The summary PDF code unpacked each parameter's latest value into four fields, but a qualitative finding (e.g. Urine Glucose +1) carries a fifth — its reference ("normally Absent") — so the page died with `ValueError: too many values to unpack` whenever a word finding existed. The PDF now reads the first four fields, shows "normally Absent" in the Unit column, and colours a Present finding red like the other PDFs.
-    - **The MediX key now survives Streamlit Cloud restarts.** Cloud wipes the app folder on every restart, so a key saved into `.medix_key` there kept vanishing. Put `MEDIX_API_KEY = "your-key"` in **App settings → Secrets** and the app picks it up on every start; Settings now says plainly where the current key comes from. On a laptop the `.medix_key` file works exactly as before.
-    - **Clearer "bad request" guidance.** If Google still rejects a Gemini key with HTTP 400, the message now points at the usual cause: in Google Cloud Console → APIs & Services → Credentials, open the key and make sure **Gemini API** is ticked under API restrictions (bind a service account if it asks).
-
-    **New in Pro 11**
-    - **Gemini key sent the way Google now requires.** The MediX key is sent only in the `x-goog-api-key` request header — never as a `?key=` URL parameter (URLs get logged) and never as an `Authorization: Bearer` token. That is why the new "AQ." keys from Google AI Studio failed with a 400 before: the key itself was real, the old way of sending it was not. A Gemini key may start with "AIza" (older keys) or "AQ." (new AI Studio default) — both are real keys and both work now. The "bad request" message no longer suggests the key format is wrong; it asks you to check the key was copied whole, with no extra spaces or quotes. The OpenAI path is unchanged (Bearer header for keys starting with "sk-").
-
-    **New in Pro 8**
-    - **The Gemini key now works — and says exactly why it doesn't.** Every LLM failure is classified into a plain, specific reason instead of a bare "(request-failed)": a rejected key (401/403) tells you to check the whole key and set API restrictions to "None" in Google AI Studio; a model that is not available (404) falls back from gemini-2.0-flash to gemini-1.5-flash automatically; a bad request (400) asks you to check the key was copied whole, with no extra spaces or quotes; a timeout or no connection says to check the internet; a quota (429) says the free limit was reached for now. Pasted keys are stripped of whitespace AND surrounding quotes on save and on load (a copied key with a trailing space or quotes is the most common reason a good key fails). The key never appears in any message or log.
-    - **"Test key" button in Settings** — one small real call (asks a live model to answer "Say OK", 10s timeout) that checks the saved key and says plainly "Key works — MediX can use Gemini." or the exact reason it failed. For an OpenAI key (sk-...) it checks OpenAI instead. Get a free key at Google AI Studio (aistudio.google.com) → Get API key → Create API key, and leave API restrictions off. *(Settings page removed in Pro 13 — the key is owner-set now.)*
-    - **Clear chat** — a "🗑 Clear chat" button under the MediX chat input empties the conversation in one tap (all message bubbles, including voice transcripts) and leaves only the greeting; Dr. MediX goes back to idle. No confirmation step. The button label is translated (English / Tamil / Hindi / Telugu).
-    - The LLM call sends the key only in the `x-goog-api-key` request header (never in the URL, never as a Bearer token), and a 200 reply with no answer text (e.g. blocked) is reported as its own failure instead of crashing into a generic error.
-
-    **New in Pro 7**
-    - **MediX is now a small agentic AI** — it understands and acts, not just answers: set reminders by voice or text ("remind me to take my tablet at 8 pm", "remind me every day at 7:30 am to take my medicine", "remind me at 14:30 to drink water"); "explain my report" walks through the latest report in plain words, flagged values first; general health questions are answered from the free web (DuckDuckGo Instant Answer, Wikipedia as fallback) with the source name and link shown — no key needed. If a time is missing it asks once instead of guessing; a time already past today is set for tomorrow and says so.
-    - **Dr. MediX** — a friendly cartoon doctor (SVG only: white coat, stethoscope, glasses, smiling face) at a desk with a laptop, in the MediX sidebar and small on the homepage hero. His hands type, he blinks and nods; his speech bubble shows the latest MediX reply when he has just answered.
-    - **Optional MediX AI key** — the app owner can set a free Google Gemini key or an OpenAI key (sk-...) for ChatGPT-style open answers: `MEDIX_API_KEY` in Streamlit Secrets on Cloud, or `.medix_key` in the app folder locally (Pro 13 removed the in-app Settings field). Never printed or exported. No key is needed — without one MediX works exactly as before (built-in rules + web lookup). A wrong or out-of-quota key falls back gracefully and says so.
-    - **Reminders from MediX** use the same SQLite table and .ics export (with repeat rule and alarm) as reminders added on the Reminders page.
-
-    **New in Pro 6**
-    - **Raw cell counts fixed** — "Platelet Count 2,45,000 /µL" reads as 245 (10³/µL, Normal), not 245000 flagged High. A bare unit divides by 1000 (1,000,000 for RBC) only when the magnitude proves a raw count; the printed range is the tiebreak for ambiguous magnitudes. The opposite case still works: "Platelet 380 10*3/uL" stays 380.
-    - **Position-in-range chart** — the analytics chart plots each value's position inside its own reference range (0–100 = normal zone) instead of raw values from different units on one axis, plus an "Other findings" block on the analytics page.
-    - **Severity colours** — within 20% of the range edge is "Slightly High" / "Slightly Low" (amber); more than 20% out is "High" / "Low" (red), everywhere a status appears. Slightly High/Low count as flagged for review.
-    - **Qualitative references visible everywhere** — every urine finding shows its reference ("normally Absent") in the health summary, compare, doctor pack and PDF, dashboard flagged list and analytics page.
-
+    **MediScan AI — Aurora Pro** is a Python-based educational prototype for document extraction, selected laboratory parameter parsing, visualization and report organization.
+      MediScan AI contributes to sustainability by using Artificial Intelligence to analyse medical reports quickly and efficiently, reducing the need for excessive paperwork and manual work. It promotes digital healthcare by allowing users to upload and analyse medical reports online, saving paper, time, and resources. It also helps reduce unnecessary hospital visits by making medical information easier to access and understand. By improving healthcare efficiency and supporting eco-friendly digital solutions, MediScan AI contributes to environmental sustainability and promotes better healthcare services for everyone.
     **Included features**
     - **Home** — hero, live statistics, quick actions, feature cards and "How it works", plus local registration / login (see below)
     - **3D Body** — animated stylised 3D anatomy (Three.js primitives only) with a pulsing heart; tap an organ to see what it does and your related results, with one Plotly gauge per parameter. If the 3D library cannot load, a clickable SVG body diagram is shown instead.
@@ -1305,7 +1189,7 @@ else:
 
     **Accounts (local only)**
     - Registration and login work on this computer only — there is no cloud account and no email is sent. Passwords are stored hashed (PBKDF2-HMAC-SHA256, 100,000 iterations, a random salt per user) and cannot be recovered: if you forget yours, create a new account.
-    - **Login is mandatory (Pro 13)** — every action opens only after registration and login; there is no Demo mode. Reports saved in the old Demo mode (before Pro 13) belong to no account and no longer appear.
+    - **Login is mandatory** — every action opens only after registration and login; there is no Demo mode. Reports saved in the old Demo mode belong to no account and no longer appear.
 
     **Notes**
     - Voice transcription and spoken answers need internet access; typing to MediX always works.
