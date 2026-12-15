@@ -1,4 +1,4 @@
-"""MediScan AI — Aurora Glass Edition, Pro 17.
+"""MediScan AI — Aurora Glass Edition, Pro.
   reads as 245 (10^3/uL, Normal) instead of 245000 flagged High. A
   bare/raw unit ("/uL", "/µL", "cells/uL", "cells/cumm", "/cumm",
   "mm3", "ul", or no unit) divides by 1000 (1,000,000 for RBC) only
