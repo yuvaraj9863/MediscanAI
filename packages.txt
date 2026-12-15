@@ -1,0 +1,6 @@
+# System packages for Streamlit Community Cloud (Debian apt packages, one per line).
+# Without this file, Streamlit Cloud installs no Tesseract binary, so
+# pytesseract raises TesseractNotFoundError on scanned PDFs / photos.
+# Text-only PDFs still work via PyMuPDF without it.
+# Place this file next to requirements.txt at the repo root / app folder.
+tesseract-ocr

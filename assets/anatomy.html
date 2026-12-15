@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: transparent; color: #eaf4ff;
+         font-family: 'DM Sans', system-ui, sans-serif; }
+  #canvas-holder { width: 100%; height: 430px; border-radius: 16px;
+    background: radial-gradient(ellipse at 50% 30%, rgba(0,220,190,.10), transparent 60%),
+                linear-gradient(160deg, rgba(22,43,67,.9), rgba(15,28,52,.85));
+    border: 1px solid rgba(145,190,230,.17); overflow: hidden; cursor: grab; }
+  #canvas-holder:active { cursor: grabbing; }
+  #canvas-holder canvas { display: block; }
+  #fallback { display: none; width: 100%; height: 430px; border-radius: 16px;
+    background: linear-gradient(160deg, rgba(22,43,67,.9), rgba(15,28,52,.85));
+    border: 1px solid rgba(145,190,230,.17); overflow: hidden; text-align: center; }
+  #fallback svg { height: 400px; }
+  #fallback-note { color: #9bb5cf; font-size: 12px; padding: 4px 10px 0; margin: 0; }
+  #organ-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  #organ-btns button {
+    background: rgba(16,35,58,.85); color: #eaf4ff; border: 1px solid rgba(145,190,230,.25);
+    border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  #organ-btns button:hover { border-color: #2ee6a6; }
+  #panel { background: linear-gradient(145deg, rgba(22,43,67,.88), rgba(15,28,52,.78));
+    border: 1px solid rgba(145,190,230,.17); border-radius: 14px; padding: 14px 16px;
+    min-height: 120px; }
+  #panel h3 { margin: 0 0 6px; font-size: 17px; color: #f5fbff; }
+  #panel p { margin: 0 0 8px; }
+  .hint { color: #9bb5cf; font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="canvas-holder"></div>
+<div id="fallback">
+  <p id="fallback-note"></p>
+  <svg viewBox="0 0 200 430" role="img" aria-label="Simple body diagram">
+    <!-- silhouette -->
+    <circle cx="100" cy="42" r="28" fill="rgba(191,227,234,.30)" stroke="#9bb5cf" stroke-width="1"/>
+    <rect x="88" y="68" width="24" height="16" rx="6" fill="rgba(191,227,234,.30)" stroke="#9bb5cf" stroke-width="1"/>
+    <rect x="66" y="84" width="68" height="140" rx="26" fill="rgba(191,227,234,.22)" stroke="#9bb5cf" stroke-width="1"/>
+    <rect x="44" y="92" width="18" height="96" rx="9" fill="rgba(191,227,234,.22)" stroke="#9bb5cf" stroke-width="1"/>
+    <rect x="138" y="92" width="18" height="96" rx="9" fill="rgba(191,227,234,.22)" stroke="#9bb5cf" stroke-width="1"/>
+    <rect x="76" y="224" width="20" height="120" rx="10" fill="rgba(191,227,234,.22)" stroke="#9bb5cf" stroke-width="1"/>
+    <rect x="104" y="224" width="20" height="120" rx="10" fill="rgba(191,227,234,.22)" stroke="#9bb5cf" stroke-width="1"/>
+    <!-- organs (clickable) -->
+    <ellipse data-organ="brain" cx="100" cy="42" rx="17" ry="14" fill="#e58bb1" opacity="0.95" style="cursor:pointer" onclick="showOrgan('brain')"/>
+    <ellipse data-organ="thyroid" cx="100" cy="82" rx="10" ry="5" fill="#c98a2e" opacity="0.95" style="cursor:pointer" onclick="showOrgan('thyroid')"/>
+    <ellipse data-organ="lungs" cx="80" cy="128" rx="13" ry="24" fill="#e8909a" opacity="0.95" style="cursor:pointer" onclick="showOrgan('lungs')"/>
+    <ellipse data-organ="lungs" cx="120" cy="128" rx="13" ry="24" fill="#e8909a" opacity="0.95" style="cursor:pointer" onclick="showOrgan('lungs')"/>
+    <ellipse data-organ="heart" cx="90" cy="128" rx="11" ry="14" fill="#d92038" opacity="0.95" style="cursor:pointer" onclick="showOrgan('heart')"/>
+    <ellipse data-organ="liver" cx="118" cy="168" rx="24" ry="13" fill="#8a4a2b" opacity="0.95" style="cursor:pointer" onclick="showOrgan('liver')"/>
+    <ellipse data-organ="stomach" cx="84" cy="170" rx="11" ry="16" fill="#e0a83c" opacity="0.95" style="cursor:pointer" onclick="showOrgan('stomach')"/>
+    <rect data-organ="pancreas" x="90" y="188" width="22" height="7" rx="3" fill="#e8c85a" opacity="0.95" style="cursor:pointer" onclick="showOrgan('pancreas')"/>
+    <ellipse data-organ="kidneys" cx="74" cy="206" rx="8" ry="12" fill="#7a2e3a" opacity="0.95" style="cursor:pointer" onclick="showOrgan('kidneys')"/>
+    <ellipse data-organ="kidneys" cx="126" cy="206" rx="8" ry="12" fill="#7a2e3a" opacity="0.95" style="cursor:pointer" onclick="showOrgan('kidneys')"/>
+    <rect data-organ="bones" x="97" y="92" width="6" height="120" rx="3" fill="#e8e4d8" opacity="0.95" style="cursor:pointer" onclick="showOrgan('bones')"/>
+  </svg>
+</div>
+<div id="organ-btns"></div>
+<div id="panel"><p class="hint">Tap an organ — or a button above — to see what it does and your related results.</p></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js"></script>
+<script>
+/* Filled in by the app at render time: organ -> related parameters. */
+var PARAMS = __PARAMS_JSON__;
+var HAS_REPORT = __HAS_REPORT__;
+
+var ORGANS = {
+  brain:    { name: "Brain",   blurb: "The brain controls thought, memory and movement. No lab test in this app measures the brain directly." },
+  thyroid:  { name: "Thyroid", blurb: "The thyroid gland in the neck makes hormones that control how fast the body uses energy." },
+  heart:    { name: "Heart",   blurb: "The heart pumps blood around the body. Cholesterol, troponin, BNP and CRP relate to heart health." },
+  lungs:    { name: "Lungs",   blurb: "The lungs take in oxygen and breathe out carbon dioxide. No lab test in this app measures the lungs directly." },
+  liver:    { name: "Liver",   blurb: "The liver cleans the blood, makes proteins and helps digest food." },
+  stomach:  { name: "Stomach", blurb: "The stomach breaks down food. No lab test in this app measures the stomach directly." },
+  pancreas: { name: "Pancreas", blurb: "The pancreas makes insulin, which controls blood sugar." },
+  kidneys:  { name: "Kidneys", blurb: "The kidneys filter waste from the blood and balance salts and water." },
+  bones:    { name: "Bones",   blurb: "Bones give the body its shape and store calcium. Calcium, vitamin D and phosphorus relate to bone health." },
+  blood:    { name: "Blood",   blurb: "Blood carries oxygen, nutrients and immune cells around the body." }
+};
+
+function statusColor(s) {
+  // Pro 6 severity: High / Low red, Slightly High / Slightly Low amber.
+  return (s === "High" || s === "Low") ? "#ff4d6d"
+       : (s === "Slightly High" || s === "Slightly Low") ? "#f59e0b"
+       : s === "Normal" ? "#2ee6a6" : "#8ba6c1";
+}
+
+function showOrgan(key) {
+  var o = ORGANS[key];
+  if (!o) return;
+  var html = "<h3>" + o.name + "</h3><p style=\"color:#c4d8ea\">" + o.blurb + "</p>";
+  if (!HAS_REPORT) {
+    html += "<p style=\"color:#7fe9db\">No report analysed yet — analyse a report to see your values for this organ here.</p>";
+  } else {
+    var rows = PARAMS[key] || [];
+    if (!rows.length && o.blurb.indexOf("No lab test") === -1) {
+      html += "<p style=\"color:#9bb5cf\">No lab test in this app measures this directly.</p>";
+    } else if (rows.length) {
+      html += "<table style=\"width:100%;border-collapse:collapse;font-size:13px\">";
+      rows.forEach(function (r) {
+        html += "<tr><td style=\"padding:4px 6px;border-bottom:1px solid rgba(160,190,220,.15)\">" + r.parameter + "</td>"
+          + "<td style=\"padding:4px 6px;border-bottom:1px solid rgba(160,190,220,.15)\"><b>" + r.value + " " + r.unit + "</b></td>"
+          + "<td style=\"padding:4px 6px;border-bottom:1px solid rgba(160,190,220,.15);color:" + statusColor(r.status) + "\"><b>" + r.status + "</b></td>"
+          + "<td style=\"padding:4px 6px;border-bottom:1px solid rgba(160,190,220,.15);color:#9bb5cf\">" + r.reference + "</td></tr>";
+      });
+      html += "</table>";
+    }
+  }
+  document.getElementById("panel").innerHTML = html;
+  var btns = document.querySelectorAll("#organ-btns button");
+  btns.forEach(function (b) {
+    b.style.borderColor = (b.dataset.organ === key) ? "#2ee6a6" : "rgba(145,190,230,.25)";
+  });
+}
+
+/* Organ buttons (Blood has no 3D mesh, so it is only reachable here). */
+Object.keys(ORGANS).forEach(function (key) {
+  var b = document.createElement("button");
+  b.textContent = ORGANS[key].name;
+  b.dataset.organ = key;
+  b.onclick = function () { showOrgan(key); };
+  document.getElementById("organ-btns").appendChild(b);
+});
+
+function showFallback(note) {
+  document.getElementById("canvas-holder").style.display = "none";
+  document.getElementById("fallback-note").textContent = note;
+  document.getElementById("fallback").style.display = "block";
+}
+
+function init3D() {
+  var holder = document.getElementById("canvas-holder");
+  var scene, camera, renderer, body, heart;
+  try {
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(42, holder.clientWidth / 430, 0.1, 100);
+    camera.position.set(0, 1.0, 6.0);
+    camera.lookAt(0, 1.0, 0);
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(holder.clientWidth, 430);
+    holder.appendChild(renderer.domElement);
+  } catch (err) {
+    showFallback("3D view could not start on this device — showing a simple diagram instead.");
+    return;
+  }
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+  var key = new THREE.DirectionalLight(0xffffff, 1.1);
+  key.position.set(3, 5, 5);
+  scene.add(key);
+  var fill = new THREE.DirectionalLight(0x88ccff, 0.45);
+  fill.position.set(-4, 2, -3);
+  scene.add(fill);
+
+  body = new THREE.Group();
+  scene.add(body);
+
+  /* Glass body shell — translucent so the organs inside stay visible. */
+  var shell = new THREE.MeshStandardMaterial({
+    color: 0xbfe3ea, transparent: true, opacity: 0.26, roughness: 0.35, metalness: 0.05 });
+  function shellPart(geo, x, y, z, rz) {
+    var m = new THREE.Mesh(geo, shell);
+    m.position.set(x, y, z);
+    if (rz) m.rotation.z = rz;
+    body.add(m);
+    return m;
+  }
+  shellPart(new THREE.SphereGeometry(0.42, 32, 24), 0, 2.62, 0);                    // head
+  shellPart(new THREE.CylinderGeometry(0.15, 0.17, 0.3, 20), 0, 2.18, 0);            // neck
+  shellPart(new THREE.CapsuleGeometry(0.62, 1.05, 8, 20), 0, 1.35, 0);               // torso
+  shellPart(new THREE.CapsuleGeometry(0.15, 0.85, 6, 14), -0.76, 1.45, 0, 0.28);     // left arm
+  shellPart(new THREE.CapsuleGeometry(0.15, 0.85, 6, 14), 0.76, 1.45, 0, -0.28);     // right arm
+  shellPart(new THREE.CapsuleGeometry(0.19, 1.0, 6, 14), -0.27, -0.15, 0);           // left leg
+  shellPart(new THREE.CapsuleGeometry(0.19, 1.0, 6, 14), 0.27, -0.15, 0);            // right leg
+
+  var organMeshes = [];
+  function organ(keyName, geo, color, x, y, z, sx, sy, sz) {
+    var mat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.45 });
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.scale.set(sx || 1, sy || 1, sz || 1);
+    m.userData.organ = keyName;
+    body.add(m);
+    organMeshes.push(m);
+    return m;
+  }
+  organ("brain", new THREE.SphereGeometry(0.30, 24, 18), 0xe58bb1, 0, 2.62, 0.05);
+  organ("thyroid", new THREE.SphereGeometry(0.11, 16, 12), 0xc98a2e, -0.12, 2.02, 0.12);
+  organ("thyroid", new THREE.SphereGeometry(0.11, 16, 12), 0xc98a2e, 0.12, 2.02, 0.12);
+  organ("lungs", new THREE.SphereGeometry(0.30, 24, 18), 0xe8909a, -0.27, 1.62, 0.05, 1, 1.55, 0.7);
+  organ("lungs", new THREE.SphereGeometry(0.30, 24, 18), 0xe8909a, 0.27, 1.62, 0.05, 1, 1.55, 0.7);
+  heart = organ("heart", new THREE.SphereGeometry(0.21, 24, 18), 0xd92038, -0.14, 1.72, 0.22, 1, 1.25, 0.85);
+  organ("liver", new THREE.SphereGeometry(0.30, 24, 18), 0x8a4a2b, 0.18, 1.22, 0.12, 1.6, 0.85, 0.9);
+  organ("stomach", new THREE.SphereGeometry(0.24, 24, 18), 0xe0a83c, -0.20, 1.12, 0.15, 1, 1.35, 0.75);
+  organ("pancreas", new THREE.BoxGeometry(0.34, 0.11, 0.12), 0xe8c85a, 0.02, 1.02, 0.18);
+  organ("kidneys", new THREE.SphereGeometry(0.15, 18, 14), 0x7a2e3a, -0.30, 0.82, -0.08, 1, 1.5, 0.85);
+  organ("kidneys", new THREE.SphereGeometry(0.15, 18, 14), 0x7a2e3a, 0.30, 0.82, -0.08, 1, 1.5, 0.85);
+  organ("bones", new THREE.CylinderGeometry(0.09, 0.09, 1.7, 14), 0xe8e4d8, 0, 1.25, -0.38);
+
+  /* Drag to rotate; a tap (barely moved) selects an organ. */
+  var raycaster = new THREE.Raycaster();
+  var pointer = new THREE.Vector2();
+  var dragging = false, downX = 0, downY = 0, moved = 0, lastX = 0, lastY = 0;
+  var el = renderer.domElement;
+  el.addEventListener("pointerdown", function (e) {
+    dragging = true; moved = 0; downX = lastX = e.clientX; downY = lastY = e.clientY;
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    body.rotation.y += dx * 0.006;
+    body.rotation.x = Math.max(-0.5, Math.min(0.5, body.rotation.x + dy * 0.003));
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    if (moved < 6) {
+      var rect = el.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      var hits = raycaster.intersectObjects(organMeshes, false);
+      if (hits.length) showOrgan(hits[0].object.userData.organ);
+    }
+  }
+  el.addEventListener("pointerup", endDrag);
+  el.addEventListener("pointercancel", function () { dragging = false; });
+
+  window.addEventListener("resize", function () {
+    camera.aspect = holder.clientWidth / 430;
+    camera.updateProjectionMatrix();
+    renderer.setSize(holder.clientWidth, 430);
+  });
+
+  var clock = new THREE.Clock();
+  (function animate() {
+    requestAnimationFrame(animate);
+    var t = clock.getElapsedTime();
+    if (!dragging) body.rotation.y += 0.0025;   /* slow auto-rotate */
+    var s = 1 + 0.07 * Math.sin(t * 3);          /* heartbeat */
+    heart.scale.set(1 * s, 1.25 * s, 0.85 * s);
+    renderer.render(scene, camera);
+  })();
+}
+
+if (typeof THREE === "undefined") {
+  showFallback("3D view needs internet to load — showing a simple diagram instead.");
+} else {
+  init3D();
+}
+showOrgan("heart");
+</script>
+</body>
+</html>

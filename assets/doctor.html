@@ -1,0 +1,90 @@
+<!-- Dr. MediX — friendly cartoon doctor at a desk with a laptop.
+     SVG ONLY: no external images, fonts or URLs of any kind.
+     Placeholders replaced by modules/doctor.py at render time:
+       __STATE_CLASS__ — "dr-medix state-idle|working|speaking" (+ " compact")
+       __BUBBLE__      — the speech-bubble text (HTML-escaped by the caller)
+     Animations: blinking eyes, gentle nod, hands typing on the laptop
+     (slow when idle, fast when working), mouth moving when speaking. -->
+<style>
+.dr-medix{width:260px;max-width:100%;margin:0 auto;font-family:inherit;color:#eaf4ff}
+.dr-medix .bubble{position:relative;background:#12283f;border:1px solid rgba(116,235,235,.4);
+  border-radius:14px;padding:9px 12px;font-size:.86rem;line-height:1.35;min-height:38px;
+  box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.dr-medix .bubble:after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-8px;
+  border:9px solid transparent;border-top-color:#12283f;border-bottom:0}
+.dr-medix svg{display:block;width:100%;height:auto;margin-top:4px}
+.dr-medix.compact{width:150px}
+.dr-medix.compact .bubble{font-size:.72rem;padding:6px 8px;min-height:28px;border-radius:11px}
+@keyframes drBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes drNod{0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.6deg)}}
+@keyframes drType{0%{transform:translateY(0)}100%{transform:translateY(-3.5px)}}
+@keyframes drTalk{0%{transform:scaleY(.35)}100%{transform:scaleY(1)}}
+@keyframes drBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+.dr-medix .eyes{transform-box:fill-box;transform-origin:center;animation:drBlink 4.2s infinite}
+.dr-medix .head{transform-box:fill-box;transform-origin:50% 85%;animation:drNod 5s ease-in-out infinite}
+.dr-medix .body{transform-box:fill-box;transform-origin:50% 100%;animation:drBob 3.4s ease-in-out infinite}
+.dr-medix .hand{transform-box:fill-box;transform-origin:center;animation:drType 1.3s ease-in-out infinite alternate}
+.dr-medix.state-working .hand{animation-duration:.32s}
+.dr-medix.state-working .body{animation-duration:1.6s}
+.dr-medix.state-working .head{animation-duration:2.2s}
+.dr-medix .mouth{transform-box:fill-box;transform-origin:center;transform:scaleY(.35)}
+.dr-medix.state-speaking .mouth{animation:drTalk .38s ease-in-out infinite alternate}
+.dr-medix.state-speaking .hand{animation-duration:.55s}
+@media(prefers-reduced-motion:reduce){.dr-medix *{animation:none!important}}
+</style>
+<div class="__STATE_CLASS__">
+  <div class="bubble">__BUBBLE__</div>
+  <svg viewBox="0 0 260 215" role="img" aria-label="Dr. MediX, a cartoon doctor working on a laptop">
+    <!-- desk -->
+    <rect x="8" y="168" width="244" height="14" rx="6" fill="#1d3a55"/>
+    <rect x="18" y="182" width="10" height="26" rx="3" fill="#16304a"/>
+    <rect x="232" y="182" width="10" height="26" rx="3" fill="#16304a"/>
+    <!-- laptop on the desk -->
+    <g>
+      <rect x="88" y="118" width="86" height="52" rx="6" fill="#0e2238" stroke="#3d6a8a" stroke-width="2"/>
+      <rect x="94" y="124" width="74" height="34" rx="3" fill="#123c5c"/>
+      <polyline points="100,150 112,136 122,146 134,130 146,142 158,132" fill="none" stroke="#2ee6a6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="78" y="170" width="106" height="7" rx="3.5" fill="#274b6b"/>
+    </g>
+    <!-- doctor: body in a white coat -->
+    <g class="body">
+      <path d="M82 170 Q84 116 130 112 Q176 116 178 170 Z" fill="#f4f8fb"/>
+      <path d="M130 112 L118 170 L130 170 L130 112 Z" fill="#dfe9f2"/>
+      <path d="M130 112 L142 170 L130 170 L130 112 Z" fill="#dfe9f2"/>
+      <rect x="124" y="112" width="12" height="14" rx="3" fill="#7fd8ff"/>
+      <!-- stethoscope around the neck -->
+      <path d="M108 118 Q104 148 122 152 Q130 154 138 152 Q156 148 152 118" fill="none" stroke="#22364d" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="130" cy="156" r="7" fill="#2b4a68" stroke="#7fd8ff" stroke-width="2"/>
+      <circle cx="130" cy="156" r="2.5" fill="#7fd8ff"/>
+      <!-- arms reaching to the laptop -->
+      <path d="M88 132 Q74 152 92 164" fill="none" stroke="#f4f8fb" stroke-width="13" stroke-linecap="round"/>
+      <path d="M172 132 Q186 152 168 164" fill="none" stroke="#f4f8fb" stroke-width="13" stroke-linecap="round"/>
+    </g>
+    <!-- doctor: head -->
+    <g class="head">
+      <circle cx="130" cy="72" r="34" fill="#f2c9a0"/>
+      <path d="M96 66 Q98 34 130 32 Q162 34 164 66 Q156 48 130 48 Q104 48 96 66 Z" fill="#3a2c22"/>
+      <!-- glasses -->
+      <g fill="rgba(255,255,255,.14)" stroke="#1d3a55" stroke-width="2.5">
+        <circle cx="116" cy="72" r="11"/><circle cx="144" cy="72" r="11"/>
+      </g>
+      <line x1="127" y1="72" x2="133" y2="72" stroke="#1d3a55" stroke-width="2.5"/>
+      <!-- eyes (blink) -->
+      <g class="eyes">
+        <circle cx="116" cy="72" r="3.4" fill="#22364d"/>
+        <circle cx="144" cy="72" r="3.4" fill="#22364d"/>
+      </g>
+      <!-- smiling mouth (animates when speaking) -->
+      <ellipse class="mouth" cx="130" cy="90" rx="8" ry="5" fill="#7a3b2e"/>
+      <circle cx="108" cy="84" r="4" fill="#f0a58e" opacity=".55"/>
+      <circle cx="152" cy="84" r="4" fill="#f0a58e" opacity=".55"/>
+    </g>
+    <!-- hands typing on the laptop -->
+    <g class="hand" style="animation-delay:.05s">
+      <ellipse cx="106" cy="168" rx="10" ry="6" fill="#f2c9a0"/>
+    </g>
+    <g class="hand" style="animation-delay:.45s">
+      <ellipse cx="154" cy="168" rx="10" ry="6" fill="#f2c9a0"/>
+    </g>
+  </svg>
+</div>
